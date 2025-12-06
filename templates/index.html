@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steam Item Viewer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="market-page">
+    <div class="market-container">
+        <!-- Search Header -->
+        <div class="market-header">
+            <div class="market-header-content">
+                <h1>Steam Item Viewer</h1>
+                <div class="search-box">
+                    <input 
+                        type="number" 
+                        id="appId" 
+                        placeholder="Enter Steam App ID" 
+                        min="1"
+                        class="market-search-input"
+                        value="{{ app_id or '' }}"
+                    >
+                    <button id="searchBtn" class="market-search-btn">Search</button>
+                </div>
+                <div id="error-message" class="error-message">{% if error %}{{ error }}{% endif %}</div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>Loading items...</p>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="results-section {% if not items %}hidden{% endif %}">
+            <div class="market-results-header">
+                <span class="results-count">Found <span id="item-count">{{ total_count if total_count else (items|length if items else 0) }}</span> items</span>
+            </div>
+            <div id="items-list" class="market-listings"></div>
+            <div id="pagination" class="pagination-container {% if not total_pages or total_pages <= 1 %}hidden{% endif %}">
+                <button id="prevBtn" class="pagination-btn" {% if current_page is defined and current_page <= 1 %}disabled{% endif %}>← Previous</button>
+                <span id="pageInfo" class="page-info">Page {{ current_page if current_page is defined else 1 }} of {{ total_pages if total_pages is defined else 1 }}</span>
+                <button id="nextBtn" class="pagination-btn" {% if current_page is defined and total_pages is defined and current_page >= total_pages %}disabled{% endif %}>Next →</button>
+            </div>
+        </div>
+
+        <!-- No Results -->
+        <div id="no-results" class="no-results {% if items or error %}hidden{% endif %}">
+            <p>Enter a Steam App ID and click Search to find items</p>
+        </div>
+    </div>
+
+    <script>
+        // Pass server-side data to JavaScript
+        window.initialItems = {{ items|tojson|safe if items else '[]' }};
+        window.currentAppId = {{ app_id|tojson|safe if app_id is defined else 'null' }};
+        window.totalCount = {{ total_count if total_count is defined else 0 }};
+        window.currentPage = {{ current_page if current_page is defined else 1 }};
+        window.totalPages = {{ total_pages if total_pages is defined else 1 }};
+    </script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if item.name %}{{ item.name }} - {% endif %}Steam Item Viewer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="market-page">
+    <div class="market-container">
+        <!-- Header with Back Button -->
+        <div class="market-header">
+            <div class="market-header-content">
+                <a href="/{{ app_id }}/" class="back-link">← Back to Results</a>
+                <h1>Steam Item Viewer</h1>
+            </div>
+        </div>
+
+        {% if item and item.name %}
+        <!-- Item Detail Section -->
+        <div id="item-detail" class="item-detail-section">
+            <!-- Item Card (Steam Style) -->
+            <div class="market_listing_largeimage">
+                <div class="market_listing_item_img_container">
+                    <img src="https://community.akamai.steamstatic.com/economy/image/{{ item.icon_url_large or item.icon_url }}" 
+                         alt="{{ item.name }}"
+                         class="market_listing_item_img_large"
+                         style="border-color: #{{ item.name_color or 'ffffff' }}; background-color: #{{ item.background_color or '1a1a1a' }};">
+                </div>
+                <div class="market_listing_item_name_block">
+                    <span class="market_listing_item_name" style="color: #{{ item.name_color or 'ffffff' }};">{{ item.name }}</span>
+                    {% if item.type %}
+                    <div class="market_listing_game_name">{{ item.type }}</div>
+                    {% endif %}
+                </div>
+                
+                <!-- Item Description -->
+                {% if item.descriptions %}
+                <div class="item_desc_content">
+                    {% for key, desc in item.descriptions.items() %}
+                    <div class="item_desc_description" {% if desc.color %}style="color: #{{ desc.color }};"{% endif %}>
+                        {{ desc.value|safe }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- Tags -->
+                {% if item.tags %}
+                <div class="item_desc_content">
+                    <div class="item_desc_descriptors">
+                        {% for key, tag in item.tags.items() %}
+                        <div class="descriptor" {% if tag.color %}style="color: #{{ tag.color }};"{% endif %}>
+                            {{ tag.category_name if tag.category_name else tag.category }}: {{ tag.name }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Fraud Warning -->
+                {% if item.fraudwarnings %}
+                <div class="item_desc_content fraud_warning">
+                    <div class="fraud_warning_box">
+                        {{ item.fraudwarnings }}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Actions -->
+                {% if item.actions %}
+                <div class="item_desc_content">
+                    {% for key, action in item.actions.items() %}
+                    <a href="{{ action.link }}" target="_blank" class="btn_small btn_darkblue_white_innerfade market_action_link">
+                        <span>{{ action.name }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Prices Section -->
+            <div class="detail-prices-section">
+                <h3>Prices by Currency</h3>
+                <div class="prices-grid">
+                    {% for currency, price in item.prices.items() %}
+                    <div class="price-card">
+                        <div class="price-currency-label">{{ currency }}</div>
+                        <div class="price-amount">{{ format_price(price, currency) }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Original Prices Section (if available) -->
+            {% if item.original_prices %}
+            <div class="detail-prices-section">
+                <h3>Original Prices</h3>
+                <div class="prices-grid">
+                    {% for currency, price in item.original_prices.items() %}
+                    <div class="price-card original">
+                        <div class="price-currency-label">{{ currency }}</div>
+                        <div class="price-amount">{{ format_price(price, currency) }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Item Description -->
+            {% if item.descriptions %}
+            <div class="detail-properties-section">
+                <h3>Description</h3>
+                <div class="item-description">
+                    {% for key, desc in item.descriptions.items() %}
+                    <div class="description-line" {% if desc.color %}style="color: #{{ desc.color }};"{% endif %}>
+                        {{ desc.value|safe }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Fraud Warnings -->
+            {% if item.fraudwarnings %}
+            <div class="detail-properties-section fraud-warning">
+                <h3>⚠️ Warning</h3>
+                <div class="fraud-warning-text">{{ item.fraudwarnings }}</div>
+            </div>
+            {% endif %}
+
+            <!-- Tags -->
+            {% if item.tags %}
+            <div class="detail-properties-section">
+                <h3>Tags</h3>
+                <div class="tags-container">
+                    {% for key, tag in item.tags.items() %}
+                    <span class="tag-badge" {% if tag.color %}style="border-color: #{{ tag.color }}; color: #{{ tag.color }};"{% endif %}>
+                        {{ tag.name }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Actions -->
+            {% if item.actions %}
+            <div class="detail-properties-section">
+                <h3>Actions</h3>
+                <div class="actions-list">
+                    {% for key, action in item.actions.items() %}
+                    <a href="{{ action.link }}" target="_blank" class="action-link">
+                        {{ action.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Item Details -->
+            <div class="detail-properties-section">
+                <h3>Technical Details</h3>
+                <div class="properties-list">
+                    <div class="property-row">
+                        <span class="property-key">Class ID:</span>
+                        <span class="property-value">{{ item.classid }}</span>
+                    </div>
+                    {% if item.market_hash_name %}
+                    <div class="property-row">
+                        <span class="property-key">Market Hash Name:</span>
+                        <span class="property-value">{{ item.market_hash_name }}</span>
+                    </div>
+                    {% endif %}
+                    {% if item.type %}
+                    <div class="property-row">
+                        <span class="property-key">Type:</span>
+                        <span class="property-value">{{ item.type }}</span>
+                    </div>
+                    {% endif %}
+                    {% if item.name_color %}
+                    <div class="property-row">
+                        <span class="property-key">Name Color:</span>
+                        <span class="property-value">#{{ item.name_color }}</span>
+                        <span style="display: inline-block; width: 20px; height: 20px; background-color: #{{ item.name_color }}; border: 1px solid #666; margin-left: 10px; vertical-align: middle;"></span>
+                    </div>
+                    {% endif %}
+                    {% if item.background_color %}
+                    <div class="property-row">
+                        <span class="property-key">Background Color:</span>
+                        <span class="property-value">#{{ item.background_color }}</span>
+                        <span style="display: inline-block; width: 20px; height: 20px; background-color: #{{ item.background_color }}; border: 1px solid #666; margin-left: 10px; vertical-align: middle;"></span>
+                    </div>
+                    {% endif %}
+                    {% if item.icon_url %}
+                    <div class="property-row">
+                        <span class="property-key">Icon URL:</span>
+                        <span class="property-value" style="word-break: break-all;">{{ item.icon_url }}</span>
+                    </div>
+                    {% endif %}
+                    {% if item.icon_url_large %}
+                    <div class="property-row">
+                        <span class="property-key">Large Icon URL:</span>
+                        <span class="property-value" style="word-break: break-all;">{{ item.icon_url_large }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="property-row">
+                        <span class="property-key">Tradable:</span>
+                        <span class="property-value">{% if item.tradable == '1' %}✓ Yes{% else %}✗ No{% endif %}</span>
+                    </div>
+                    <div class="property-row">
+                        <span class="property-key">Marketable:</span>
+                        <span class="property-value">{% if item.marketable == '1' %}✓ Yes{% else %}✗ No{% endif %}</span>
+                    </div>
+                    <div class="property-row">
+                        <span class="property-key">Commodity:</span>
+                        <span class="property-value">{% if item.commodity == '1' %}✓ Yes{% else %}✗ No{% endif %}</span>
+                    </div>
+                    {% if item.market_tradable_restriction and item.market_tradable_restriction != '0' %}
+                    <div class="property-row">
+                        <span class="property-key">Trade Restriction:</span>
+                        <span class="property-value">{{ item.market_tradable_restriction }} days</span>
+                    </div>
+                    {% endif %}
+                    {% if item.market_marketable_restriction and item.market_marketable_restriction != '0' %}
+                    <div class="property-row">
+                        <span class="property-key">Market Restriction:</span>
+                        <span class="property-value">{{ item.market_marketable_restriction }} days</span>
+                    </div>
+                    {% endif %}
+                    {% if item.descriptions %}
+                    <div class="property-row expandable-section">
+                        <span class="property-key">Descriptions (Raw Data):</span>
+                        <span class="property-value expandable-trigger" style="cursor: pointer; color: var(--steam-accent); text-decoration: underline;">{{ item.descriptions|length }} entries (click to expand)</span>
+                    </div>
+                    <div class="expandable-content" style="display: none;">
+                        <div style="padding: 10px 20px; background-color: rgba(0,0,0,0.3); font-family: 'Courier New', monospace; font-size: 11px; overflow-x: auto;">
+                            <pre style="margin: 0; color: #b8e986; white-space: pre-wrap; word-break: break-all;">{{ item.descriptions|tojson(indent=2) }}</pre>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if item.tags %}
+                    <div class="property-row expandable-section">
+                        <span class="property-key">Tags (Raw Data):</span>
+                        <span class="property-value expandable-trigger" style="cursor: pointer; color: var(--steam-accent); text-decoration: underline;">{{ item.tags|length }} tags (click to expand)</span>
+                    </div>
+                    <div class="expandable-content" style="display: none;">
+                        <div style="padding: 10px 20px; background-color: rgba(0,0,0,0.3); font-family: 'Courier New', monospace; font-size: 11px; overflow-x: auto;">
+                            <pre style="margin: 0; color: #b8e986; white-space: pre-wrap; word-break: break-all;">{{ item.tags|tojson(indent=2) }}</pre>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if item.actions %}
+                    <div class="property-row expandable-section">
+                        <span class="property-key">Actions (Raw Data):</span>
+                        <span class="property-value expandable-trigger" style="cursor: pointer; color: var(--steam-accent); text-decoration: underline;">{{ item.actions|length }} actions (click to expand)</span>
+                    </div>
+                    <div class="expandable-content" style="display: none;">
+                        <div style="padding: 10px 20px; background-color: rgba(0,0,0,0.3); font-family: 'Courier New', monospace; font-size: 11px; overflow-x: auto;">
+                            <pre style="margin: 0; color: #b8e986; white-space: pre-wrap; word-break: break-all;">{{ item.actions|tojson(indent=2) }}</pre>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if item.prices %}
+                    <div class="property-row">
+                        <span class="property-key">Available Currencies:</span>
+                        <span class="property-value">{{ item.prices.keys()|join(', ') }}</span>
+                    </div>
+                    {% endif %}
+                    {% if item.extra_fields %}
+                    <div class="property-row" style="margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--steam-border);">
+                        <span class="property-key" style="font-weight: bold; color: var(--steam-accent);">Additional Fields:</span>
+                    </div>
+                    {% for key, value in item.extra_fields.items() %}
+                    <div class="property-row">
+                        <span class="property-key">{{ key }}:</span>
+                        <span class="property-value" style="word-break: break-all;">{{ value }}</span>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Version History -->
+            {% if versions and versions|length > 1 %}
+            <div class="detail-properties-section">
+                <h3>Version History</h3>
+                <div class="properties-list">
+                    <div class="property-row">
+                        <span class="property-value" style="color: var(--steam-text-secondary); font-size: 0.9rem;">
+                            This item has {{ versions|length }} cached version(s). Steam may have updated this item's data over time.
+                        </span>
+                    </div>
+                    {% for version in versions %}
+                    <div class="property-row" style="padding: 10px; background-color: {% if version.is_current %}rgba(0, 164, 239, 0.1){% else %}rgba(255,255,255,0.02){% endif %}; margin: 5px 0; border-left: 3px solid {% if version.is_current %}var(--steam-accent){% else %}var(--steam-border){% endif %};">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <div style="flex: 1; min-width: 200px;">
+                                <div style="font-weight: bold; margin-bottom: 3px;">
+                                    {% if version.is_current %}
+                                    <span style="color: var(--steam-accent);">✓ Current Version</span>
+                                    {% else %}
+                                    <span style="color: var(--steam-text-secondary);">Historical Version</span>
+                                    {% endif %}
+                                </div>
+                                <div style="font-size: 0.85rem; color: var(--steam-text-secondary);">
+                                    Cached: {{ version.cached_at }}
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--steam-text-secondary); font-family: monospace;">
+                                    Hash: {{ version.hash[:16] }}...
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 5px;">
+                                <a href="?hash={{ version.hash }}" style="padding: 5px 10px; background-color: var(--steam-bg-light); border: 1px solid var(--steam-border); color: var(--steam-text); text-decoration: none; border-radius: 2px; font-size: 0.85rem;">View</a>
+                                <a href="?hash={{ version.hash }}&raw=1" style="padding: 5px 10px; background-color: var(--steam-bg-light); border: 1px solid var(--steam-border); color: var(--steam-text); text-decoration: none; border-radius: 2px; font-size: 0.85rem;">Raw JSON</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Raw JSON Link -->
+            <div class="detail-properties-section">
+                <div class="property-row">
+                    <span class="property-key">Developer Tools:</span>
+                    <span class="property-value">
+                        <a href="?raw=1" style="color: var(--steam-accent); text-decoration: underline;">View Raw JSON Data</a>
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Error State -->
+        <div class="item-detail-section">
+            <div style="background-color: var(--steam-bg-light); border: 1px solid var(--steam-border); border-radius: 4px; padding: 30px; text-align: center;">
+                <h2 style="color: var(--steam-text); margin-bottom: 15px;">Item Not Found</h2>
+                <p style="color: var(--steam-text-secondary); margin-bottom: 20px;">
+                    {% if error %}{{ error }}{% else %}The requested item could not be found.{% endif %}
+                </p>
+                <a href="{% if app_id %}/{{ app_id }}/{% else %}/{% endif %}" class="back-link" style="display: inline-block; margin-top: 15px;">← Back to {% if app_id %}Results{% else %}Search{% endif %}</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        // Handle expandable sections
+        document.querySelectorAll('.expandable-section').forEach(section => {
+            const content = section.nextElementSibling;
+            if (content && content.classList.contains('expandable-content')) {
+                section.addEventListener('click', function(e) {
+                    if (e.target.classList.contains('expandable-trigger')) {
+                        const isExpanded = this.classList.contains('expanded');
+                        this.classList.toggle('expanded');
+                        content.style.display = isExpanded ? 'none' : 'block';
+                        
+                        // Update trigger text
+                        const trigger = this.querySelector('.expandable-trigger');
+                        const count = trigger.textContent.match(/\d+/);
+                        const type = trigger.textContent.match(/entries|tags|actions/);
+                        if (count && type) {
+                            trigger.textContent = isExpanded ? 
+                                `${count[0]} ${type[0]} (click to expand)` : 
+                                `${count[0]} ${type[0]} (click to collapse)`;
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
